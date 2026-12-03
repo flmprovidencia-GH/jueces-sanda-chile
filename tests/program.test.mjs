@@ -45,3 +45,12 @@ test('tolera "P1", fila de título, encabezados con acentos dañados y Excel en 
   r = parseProgram('Rojo,Azul\nAna,Bea\n');
   assert.equal(r.warnings.length, 3);
 });
+
+test('duración del round y descanso por combate', async () => {
+  const { toSeconds } = await import('../js/program.js');
+  assert.deepEqual(['1:00', '1:30', '2', '60', '90 s', '1 min', "1'30", ''].map(toSeconds), [60, 90, 120, 60, 90, 60, 90, null]);
+  const r = parseProgram('Plataforma,Categoría,Duración round,Descanso,Rojo,Azul\n1,Infantil,1:00,1:00,A,B\n1,Adulto oficial,,,C,D\n1,Infantil,abc,,E,F\n');
+  assert.equal(r.bouts[0].roundSec, 60); assert.equal(r.bouts[0].restSec, 60);
+  assert.equal(r.bouts[1].roundSec, 120); assert.equal(r.bouts[1].restSec, 60);
+  assert.match(r.errors[0], /Fila 4: duración/);
+});

@@ -2,7 +2,7 @@
 // tabuladores) o descargado como CSV. Módulo puro, probado con `node --test`.
 import { CATEGORIES } from './logic.js';
 
-export const TEMPLATE_HEADERS = ['Orden', 'Plataforma', 'Categoría', 'División', 'Fase', 'Sistema', 'Jueces', 'Panel', 'KO',
+export const TEMPLATE_HEADERS = ['Orden', 'Plataforma', 'Categoría', 'División', 'Fase', 'Sistema', 'Jueces', 'Panel', 'KO', 'Duración round', 'Descanso',
   'Rojo', 'Club rojo', 'Peso rojo', 'Azul', 'Club azul', 'Peso azul'];
 
 const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -36,6 +36,8 @@ const COLS = {
   jueces: ['jueces', 'n jueces', 'numero de jueces'],
   panel: ['panel', 'turno'],
   ko: ['ko', 'ko permitido', 'ko acordado'],
+  duracion: ['duracion round', 'duracion', 'duracion del round', 'tiempo round', 'tiempo'],
+  descanso: ['descanso', 'descanso entre rounds'],
   rojo: ['rojo', 'nombre rojo', 'competidor rojo', 'esquina roja'],
   rojoClub: ['club rojo', 'equipo rojo'],
   rojoPeso: ['peso rojo'],
@@ -55,6 +57,15 @@ export function catKey(s) {
   return CATEGORIES[n] ? n : null;
 }
 const num = (s) => { const v = parseFloat(String(s ?? '').replace(',', '.')); return Number.isFinite(v) ? v : null; };
+// "1:00", "1 min", "60", "60 s", "1'30" → segundos (null si está vacío o no se entiende)
+export function toSeconds(s) {
+  const t = norm(s).replace(/,/g, '.');
+  if (!t) return null;
+  let m = t.match(/^(\d+)\s*[:']\s*(\d{1,2})/); if (m) return Number(m[1]) * 60 + Number(m[2]);
+  m = t.match(/^(\d+(?:\.\d+)?)\s*(min|minutos?|m)\b/); if (m) return Math.round(Number(m[1]) * 60);
+  m = t.match(/^(\d+)\s*(s|seg|segundos?)?$/); if (m) { const v = Number(m[1]); return v <= 5 ? v * 60 : v; } // "1" = 1 minuto
+  return null;
+}
 const yes = (s) => /^(si|s|x|yes|1|true|verdadero)$/.test(norm(s));
 
 // Raíces para reconocer encabezados aunque tengan acentos dañados (CSV de Excel) o texto extra.
@@ -104,6 +115,7 @@ export function parseProgram(text, { plataformas = 3 } = {}) {
     if (!ck) errors.push(`Fila ${line}: categoría "${val(r, 'categoria')}" no reconocida (usa Infantil, Juvenil, Adulto light, Adulto oficial o Super lucha).`);
     if (!(plat >= 1 && plat <= plataformas)) errors.push(`Fila ${line}: plataforma "${val(r, 'plataforma')}" debe ser entre 1 y ${plataformas}.`);
     if (![3, 5].includes(jue)) errors.push(`Fila ${line}: jueces debe ser 3 o 5.`);
+    if (val(r, 'duracion') && !toSeconds(val(r, 'duracion'))) errors.push(`Fila ${line}: duración "${val(r, 'duracion')}" no se entiende (usa por ejemplo 1:00, 1:30 o 2:00).`);
     if (!rojo || !azul) errors.push(`Fila ${line}: falta el nombre de ${!rojo ? 'Rojo' : 'Azul'}.`);
     const cat = CATEGORIES[ck || 'oficial'];
     const koTxt = val(r, 'ko');
@@ -114,6 +126,8 @@ export function parseProgram(text, { plataformas = 3 } = {}) {
       system: norm(val(r, 'sistema')).startsWith('todos') ? 'todos' : 'eliminacion',
       judges: jue === 5 ? 5 : 3,
       panel: val(r, 'panel'),
+      roundSec: toSeconds(val(r, 'duracion')) || cat.roundSec,
+      restSec: val(r, 'descanso') ? (toSeconds(val(r, 'descanso')) ?? cat.restSec) : cat.restSec,
       koAllowed: koTxt ? yes(koTxt) : cat.koAllowed,
       rojo: { name: rojo, club: val(r, 'rojoClub'), weight: num(val(r, 'rojoPeso')) },
       azul: { name: azul, club: val(r, 'azulClub'), weight: num(val(r, 'azulPeso')) },

@@ -8,6 +8,7 @@ App web para puntuar combates de Wushu Sanda (reglamento IWUF 2024) desde celula
    con roles *Juez de línea*, *Mesa central* y/o *Administrador*.
 2. Crea el **torneo** (hasta 3 plataformas), arma los **paneles** de jueces y carga el **programa**: sube el Excel
    (.xlsx) o CSV, o pega la tabla desde Google Sheets. Después se puede editar, agregar, reiniciar o eliminar cada combate.
+   Columnas opcionales "Duración round" y "Descanso" (ej. 1:00) para tiempos distintos a los de la categoría.
    Hay un ejemplo listo en `ejemplos/capacitacion-3-plataformas.xlsx` (3 combates por plataforma).
 3. Cada **juez** entra con su usuario y PIN desde el celular y queda esperando.
 4. La **mesa central** de cada plataforma asigna los puestos (Juez 1 a 5) o carga un panel con un clic, y registra al

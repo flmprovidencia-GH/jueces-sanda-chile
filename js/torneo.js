@@ -114,13 +114,13 @@ export function torneoView(tid) {
       const plat = 1;
       const orden = Math.max(0, ...list.filter((b) => b.plataforma === plat).map((b) => b.orden || 0)) + 1;
       draft = { plataforma: plat, orden, catKey: 'oficial', division: '', fase: '', system: 'eliminacion', judges: 3, panel: '',
-        koAllowed: CATEGORIES.oficial.koAllowed, roundSec: CATEGORIES.oficial.roundSec,
+        koAllowed: CATEGORIES.oficial.koAllowed, roundSec: CATEGORIES.oficial.roundSec, restSec: CATEGORIES.oficial.restSec,
         rojo_name: '', rojo_club: '', rojo_weight: '', azul_name: '', azul_club: '', azul_weight: '', arbitro: '' };
     } else {
       const b = D.normBout(bouts[code]);
       const [division = '', fase = ''] = String(b.label || '').split(' · ');
       draft = { plataforma: b.plataforma, orden: b.orden, catKey: b.cat?.key || 'oficial', division, fase, system: b.system, judges: b.judges,
-        panel: b.panel || '', koAllowed: !!b.cat?.koAllowed, roundSec: b.cat?.roundSec || 120,
+        panel: b.panel || '', koAllowed: !!b.cat?.koAllowed, roundSec: b.cat?.roundSec || 120, restSec: b.cat?.restSec ?? 60,
         rojo_name: b.rojo?.name || '', rojo_club: b.rojo?.club || '', rojo_weight: b.rojo?.weight ?? '',
         azul_name: b.azul?.name || '', azul_club: b.azul?.club || '', azul_weight: b.azul?.weight ?? '', arbitro: b.arbitro || '' };
     }
@@ -149,6 +149,7 @@ export function torneoView(tid) {
         <div style="width:110px"><label>Jueces</label>${sel('judges', [[3, '3'], [5, '5']], dis)}</div>
         <div class="grow"><label>Panel</label>${sel('panel', [['', '— ninguno —'], ...Object.values(paneles).map((x) => [x.nombre, x.nombre])], dis)}</div>
         <div style="width:150px"><label>Duración round (seg)</label>${inp('roundSec', `type="number" min="30" step="10" ${dis}`)}</div>
+        <div style="width:130px"><label>Descanso (seg)</label>${inp('restSec', `type="number" min="0" step="10" ${dis}`)}</div>
         <label class="check" style="margin-top:22px"><input type="checkbox" data-ef="koAllowed" ${d.koAllowed ? 'checked' : ''} ${dis}> KO permitido</label>
       </div>
       <div class="row"><div class="grow"><label>Juez de plataforma (registro)</label>${sel('arbitro', [['', '— sin registrar —'],
@@ -174,7 +175,8 @@ export function torneoView(tid) {
       await D.update({ [`combates/${editing}/rojo`]: side('rojo'), [`combates/${editing}/azul`]: side('azul'), [`combates/${editing}/label`]: label, [`combates/${editing}/arbitro`]: d.arbitro || null });
     } else {
       const roundSec = Math.max(30, Number(d.roundSec) || CATEGORIES[d.catKey].roundSec);
-      const cat = { key: d.catKey, ...CATEGORIES[d.catKey], koAllowed: !!d.koAllowed, roundSec };
+      const restSec = Math.max(0, Number(d.restSec ?? CATEGORIES[d.catKey].restSec));
+      const cat = { key: d.catKey, ...CATEGORIES[d.catKey], koAllowed: !!d.koAllowed, roundSec, restSec };
       const data = { torneo: tid, plataforma: Number(d.plataforma), orden: Number(d.orden) || 1, panel: d.panel || '', label, cat,
         system: d.system, judges: Number(d.judges) === 5 ? 5 : 3, rojo: side('rojo'), azul: side('azul'), arbitro: d.arbitro || null,
         round: 1, phase: 'programado', timer: { running: false, remaining: roundSec * 1000 } };
@@ -205,7 +207,7 @@ export function torneoView(tid) {
     const upd = {};
     if (mode === 'replace') for (const [code, b] of Object.entries(bouts)) if (b.phase === 'programado') upd[`combates/${code}`] = null;
     for (const b of preview.bouts) {
-      const cat = { key: b.catKey, ...CATEGORIES[b.catKey], koAllowed: b.koAllowed };
+      const cat = { key: b.catKey, ...CATEGORIES[b.catKey], koAllowed: b.koAllowed, roundSec: b.roundSec, restSec: b.restSec };
       upd[`combates/${genCode()}`] = {
         torneo: tid, plataforma: b.plataforma, orden: b.orden, panel: b.panel || '',
         label: [b.division, b.fase].filter(Boolean).join(' · '), cat, system: b.system, judges: b.judges,
@@ -273,11 +275,12 @@ export function torneoView(tid) {
       if (!self.XLSX) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'vendor/xlsx/xlsx.full.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
       const X = self.XLSX;
       const ws = X.utils.aoa_to_sheet([TEMPLATE_HEADERS,
-        [1, 1, 'Infantil', '-40 kg', 'Final', 'Eliminación', 3, 'Panel A', '', 'Nombre Apellido', 'Club', 39.5, 'Nombre Apellido', 'Club', 39],
-        [2, 2, 'Adulto oficial', '-65 kg', 'Semifinal', 'Eliminación', 5, 'Panel B', '', 'Nombre Apellido', 'Club', 64.2, 'Nombre Apellido', 'Club', 63.8]]);
+        [1, 1, 'Infantil', '-40 kg', 'Final', 'Eliminación', 3, 'Panel A', '', '1:30', '1:00', 'Nombre Apellido', 'Club', 39.5, 'Nombre Apellido', 'Club', 39],
+        [2, 2, 'Adulto oficial', '-65 kg', 'Semifinal', 'Eliminación', 5, 'Panel B', '', '2:00', '1:00', 'Nombre Apellido', 'Club', 64.2, 'Nombre Apellido', 'Club', 63.8]]);
       ws['!cols'] = TEMPLATE_HEADERS.map((h) => ({ wch: Math.max(9, h.length + 2) }));
       const ayuda = X.utils.aoa_to_sheet([['Columna', 'Valores'], ['Plataforma', '1, 2 o 3'], ['Categoría', 'Infantil · Juvenil · Adulto light · Adulto oficial · Super lucha'],
         ['Sistema', 'Eliminación · Todos contra todos'], ['Jueces', '3 o 5'], ['Panel', 'Nombre del panel (opcional), ej. Panel A'], ['KO', 'Sí / No (opcional; si se deja vacío usa el de la categoría)'],
+        ['Duración round', 'Opcional, ej. 1:00, 1:30 o 2:00 (vacío = la de la categoría)'], ['Descanso', 'Opcional, ej. 1:00 (vacío = 1:00)'],
         ['Obligatorias', 'Plataforma, Rojo y Azul']]);
       ayuda['!cols'] = [{ wch: 14 }, { wch: 70 }];
       const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Programa'); X.utils.book_append_sheet(wb, ayuda, 'Ayuda');
@@ -315,7 +318,7 @@ export function torneoView(tid) {
     const el = e.target;
     if (el.dataset.ef) {
       draft[el.dataset.ef] = el.type === 'checkbox' ? el.checked : el.value;
-      if (el.dataset.ef === 'catKey') { const c = CATEGORIES[el.value]; draft.koAllowed = c.koAllowed; draft.roundSec = c.roundSec; render(); }
+      if (el.dataset.ef === 'catKey') { const c = CATEGORIES[el.value]; draft.koAllowed = c.koAllowed; draft.roundSec = c.roundSec; draft.restSec = c.restSec; render(); }
       if (el.dataset.ef === 'plataforma' && editing === 'new') { const n = Number(el.value); draft.orden = Math.max(0, ...Object.values(bouts).filter((b) => b.plataforma === n).map((b) => b.orden || 0)) + 1; render(); }
       return;
     }
