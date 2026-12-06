@@ -129,3 +129,4 @@ td.actions > * { margin: 2px; }
   .results h1 { font-size: 18px; } .res-group h2 { font-size: 14px; }
   .results .muted { color: #444; }
 }
+input.man { width: 100%; max-width: 110px; text-align: center; font-size: 1.3rem; font-weight: 700; padding: 6px; }

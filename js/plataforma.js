@@ -1,7 +1,7 @@
 // Mesa central de una plataforma: puestos de jueces, programa y control del combate en curso.
 import * as D from './data.js';
 import {
-  EVENT_TYPES, SIDES, other, judgeTaps, roundResult, twelvePoint, boutStatus, nextRoundAllowed,
+  EVENT_TYPES, SIDES, other, judgeTaps, effectiveDoc, roundResult, twelvePoint, boutStatus, nextRoundAllowed,
   warnings, admonitions, counts, offPlatform,
 } from './logic.js';
 import { $app, esc, href, topbar, onLeave, fighter, fmt, remaining, uid, SIDE_LABEL, winnerTag } from './ui.js';
@@ -174,6 +174,7 @@ export function plataformaView(tid, p) {
 // =================================================== PANEL DE MESA (combate)
 function mesaPanel(root, code, ctx) {
   let bout = null, judges = {}, override = '';
+  let manualEdit = false, manualDraft = {}; // ingreso a mano de los puntajes de los jueces (papeleta)
   const offs = [];
   const tick = setInterval(() => {
     if (!bout) return;
@@ -191,6 +192,7 @@ function mesaPanel(root, code, ctx) {
 
   const upd = (patch) => D.update(Object.fromEntries(Object.entries(patch).map(([k, v]) => [`combates/${code}/${k}`, v])));
   const save = upd;
+  const upd_ = upd;
   const act = {
     start() { save({ phase: 'combate', timer: { running: true, endsAt: D.now() + bout.cat.roundSec * 1000 } }); },
     pause() { save({ timer: { running: false, remaining: remaining(bout.timer) } }); },
@@ -201,12 +203,34 @@ function mesaPanel(root, code, ctx) {
     announce() {
       const rr = roundResult(bout, judges, bout.round);
       const winner = override || rr.winner;
-      const snap = rr.votes.map((v) => ({ judge: v.judge, u: bout.puestos[v.judge] || null, vote: v.vote, rojo: v.totals.rojo, azul: v.totals.azul }));
+      const snap = rr.votes.map((v) => ({ judge: v.judge, u: bout.puestos[v.judge] || null, vote: v.vote, rojo: v.totals.rojo, azul: v.totals.azul, manual: !!v.manual }));
+      manualEdit = false;
       const rounds = { ...bout.rounds, [bout.round]: { winner, reason: override ? 'Corregido por mesa central' : rr.reason, votes: snap } };
       override = '';
       const st = boutStatus({ ...bout, rounds });
       if (st.decided) save({ rounds, phase: 'cierre', timer: { running: false, remaining: 0 } });
       else save({ rounds, phase: 'descanso', timer: { running: true, endsAt: D.now() + bout.cat.restSec * 1000 } });
+    },
+    manualOpen() {
+      manualDraft = {};
+      for (let j = 1; j <= bout.judges; j++) {
+        const m = bout.manual?.[`r${bout.round}`]?.[`j${j}`];
+        manualDraft[j] = m ? { rojo: String(m.rojo), azul: String(m.azul) } : { rojo: '', azul: '' };
+      }
+      manualEdit = true; render();
+    },
+    manualCancel() { manualEdit = false; render(); },
+    async manualSave() {
+      const r = bout.round, upd = {};
+      for (let j = 1; j <= bout.judges; j++) {
+        const d = manualDraft[j] || {}, ro = String(d.rojo ?? '').trim(), az = String(d.azul ?? '').trim();
+        if (ro === '' && az === '') { upd[`manual/r${r}/j${j}`] = null; continue; } // vacío = usa el celular
+        const a = Number(ro || 0), b2 = Number(az || 0);
+        if (!Number.isInteger(a) || !Number.isInteger(b2) || a < 0 || b2 < 0) { alert(`Juez ${j}: ingresa números enteros (0 o más).`); return; }
+        upd[`manual/r${r}/j${j}`] = { rojo: a, azul: b2 };
+      }
+      manualEdit = false;
+      await upd_(upd);
     },
     nextRound() { save({ round: bout.round + 1, phase: 'listo', timer: { running: false, remaining: bout.cat.roundSec * 1000 } }); },
     finish(result) { save({ result: { ...result, at: D.now() }, mesa: D.currentProfile()?.key || null, phase: 'final', timer: { running: false, remaining: 0 } }); },
@@ -239,10 +263,17 @@ function mesaPanel(root, code, ctx) {
     if (doce && live) banner += `<div class="banner">⚠️ Todos los jueces marcan 12+ puntos de diferencia a favor de ${fighter(b, doce)}.
       <button class="warn small" data-a="doce" data-side="${doce}">Declarar victoria absoluta</button></div>`;
 
-    const judgeRows = rr.votes.map((v) => {
-      const taps = judgeTaps(judges[v.judge], r);
+    const canManual = ['combate', 'revision'].includes(ph);
+    const judgeRows = manualEdit ? rr.votes.map((v) => {
+      const k = b.puestos[v.judge], d = manualDraft[v.judge] || { rojo: '', azul: '' };
+      return `<tr><td style="text-align:left">J${v.judge} <span class="muted">${k ? esc(ctx.name(k)) : '<i>sin juez</i>'}</span></td>
+        <td colspan="2"><input class="man" data-mj="${v.judge}" data-ms="rojo" inputmode="numeric" placeholder="celular" value="${esc(d.rojo)}"></td>
+        <td colspan="2"><input class="man" data-mj="${v.judge}" data-ms="azul" inputmode="numeric" placeholder="celular" value="${esc(d.azul)}"></td>
+        <td class="muted" style="font-size:.8rem">celular: ${judgeTaps(judges[v.judge], r).rojo}-${judgeTaps(judges[v.judge], r).azul}</td></tr>`;
+    }).join('') : rr.votes.map((v) => {
+      const taps = judgeTaps(effectiveDoc(b, judges, v.judge, r), r);
       const k = b.puestos[v.judge];
-      return `<tr><td style="text-align:left"><span class="dot ${k && ctx.pres()[k] ? 'on' : ''}" data-dotk="${k || ''}"></span>J${v.judge} <span class="muted">${k ? esc(ctx.name(k)) : '<i>sin juez</i>'}</span></td>
+      return `<tr><td style="text-align:left"><span class="dot ${k && ctx.pres()[k] ? 'on' : ''}" data-dotk="${k || ''}"></span>J${v.judge} <span class="muted">${k ? esc(ctx.name(k)) : '<i>sin juez</i>'}</span>${v.manual ? ' <span class="tag" title="Ingresado a mano por la mesa">✍️ a mano</span>' : ''}</td>
         <td class="big txt-rojo">${v.totals.rojo}</td><td class="muted">${taps.rojo}</td>
         <td class="big txt-azul">${v.totals.azul}</td><td class="muted">${taps.azul}</td>
         <td>${winnerTag(v.vote)}${v.why !== 'puntos' ? `<br><span class="muted" style="font-size:.75rem">${esc(v.why)}</span>` : ''}</td></tr>`;
@@ -281,9 +312,12 @@ function mesaPanel(root, code, ctx) {
         </div>
         <div class="card">
           <h3>Puntajes en vivo — round ${r}</h3>
+          ${manualEdit ? `<div class="banner">✍️ <b>Ingreso a mano.</b> Escribe los puntos que cada juez anotó en su papeleta, <b>sin las faltas</b> (las faltas que registras en la mesa se suman solas). Deja un juez vacío para usar su celular.</div>` : ''}
           <table><tr><th></th><th class="txt-rojo">Rojo</th><th>golpes</th><th class="txt-azul">Azul</th><th>golpes</th><th>Voto</th></tr>${judgeRows}</table>
+          ${manualEdit ? `<div class="row" style="margin-top:10px"><button class="primary" data-a="manualSave">💾 Guardar puntajes a mano</button><button data-a="manualCancel">Cancelar</button></div>`
+            : canManual ? `<div class="row" style="margin-top:8px"><button class="small" data-a="manualOpen" title="Si los jueces cuentan en papel o falla la conexión de un celular">✍️ Ingresar puntajes a mano</button></div>` : ''}
           <p style="margin:10px 0 0"><b>Resultado parcial:</b> ${rr.winner === 'empate' ? 'Empate' : fighter(b, rr.winner)} <span class="muted">(${esc(rr.reason)})</span></p>
-          ${ph === 'revision' ? `<div class="row" style="margin-top:10px">
+          ${ph === 'revision' && !manualEdit ? `<div class="row" style="margin-top:10px">
               <div class="grow"><label>Corregir ganador del round (Art. 16.3.4)</label>
                 <select id="ovr"><option value="">Usar cálculo automático</option><option value="rojo">Rojo</option><option value="azul">Azul</option><option value="empate">Empate</option></select></div>
               <button class="primary" data-a="announce" style="align-self:flex-end">📣 Anunciar round ${r}</button></div>` : ''}
@@ -317,5 +351,8 @@ function mesaPanel(root, code, ctx) {
   };
   root.addEventListener('click', onClick);
   offs.push(() => root.removeEventListener('click', onClick));
+  const onInput = (e) => { const el = e.target; if (el.dataset.mj) { (manualDraft[el.dataset.mj] ||= {})[el.dataset.ms] = el.value.replace(/\D/g, ''); } };
+  root.addEventListener('input', onInput);
+  offs.push(() => root.removeEventListener('input', onInput));
   return () => offs.forEach((f) => f());
 }

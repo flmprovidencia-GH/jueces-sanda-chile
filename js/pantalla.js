@@ -55,7 +55,7 @@ export function actaView(code) {
       </div>
       ${rounds.map((n) => { const rd = b.rounds[n]; return `<div class="card"><h3>Round ${n > 3 ? 'extra' : n}: ${winnerTag(rd.winner)} <span class="muted">${esc(rd.reason || '')}</span></h3>
         <table><tr><th>Puesto</th><th>Juez</th><th class="txt-rojo">Rojo</th><th class="txt-azul">Azul</th><th>Voto</th></tr>
-        ${D.toArr(rd.votes).map((v) => `<tr><td>J${v.judge}</td><td>${esc(name(v.u))}</td><td>${v.rojo}</td><td>${v.azul}</td><td>${winnerTag(v.vote)}</td></tr>`).join('')}</table>
+        ${D.toArr(rd.votes).map((v) => `<tr><td>J${v.judge}</td><td>${esc(name(v.u))}${v.manual ? ' <span class="muted">(a mano)</span>' : ''}</td><td>${v.rojo}</td><td>${v.azul}</td><td>${winnerTag(v.vote)}</td></tr>`).join('')}</table>
         <p class="muted" style="font-size:.85rem">Acciones de mesa: ${b.events.filter((e) => e.round === n).map((e) => `${esc(b[e.side].name)}: ${esc(EVENT_TYPES[e.type]?.label)}`).join(' · ') || 'ninguna'}</p></div>`; }).join('')}
       <div class="card"><h3>Firmas</h3><div class="firmas">
         ${Object.entries(b.puestos).map(([n, k]) => `<div>______________________<br>J${n} ${esc(name(k))}</div>`).join('')}

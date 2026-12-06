@@ -65,3 +65,16 @@ test('empate en rounds: todos contra todos = empate; eliminación = round extra'
   assert.equal(st.decided, false);
   assert.equal(st.needExtra, true);
 });
+
+test('puntaje ingresado a mano por la mesa reemplaza los toques del juez', () => {
+  const b = mk({ manual: { r1: { j2: { rojo: 1, azul: 6 }, j3: { rojo: 0, azul: 4 } } } });
+  // J1 marca en el celular (rojo gana); J2 y J3 contaron en papel (azul gana) → azul 2-1
+  const r = roundResult(b, { 1: J([5, 3]), 2: J([9, 0]) }, 1);
+  assert.equal(r.winner, 'azul');
+  assert.deepEqual(r.votes.map((v) => [v.vote, v.manual]), [['rojo', false], ['azul', true], ['azul', true]]);
+  assert.deepEqual(r.votes[1].totals, { rojo: 1, azul: 6 });
+  // sin ningún celular: todo a mano
+  const b2 = mk({ manual: { r1: { j1: { rojo: 14, azul: 1 }, j2: { rojo: 13, azul: 0 }, j3: { rojo: 12, azul: 0 } } } });
+  assert.equal(roundResult(b2, {}, 1).winner, 'rojo');
+  assert.equal(twelvePoint(b2, {}, 1), 'rojo');
+});

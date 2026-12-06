@@ -14,8 +14,9 @@ App web para puntuar combates de Wushu Sanda (reglamento IWUF 2024) desde celula
 4. La **mesa central** de cada plataforma asigna los puestos (Juez 1 a 5) o carga un panel con un clic, y registra al
    **juez de plataforma** (no puntúa; queda en el acta).
    El celular del juez cambia solo a los botones ROJO / AZUL y sigue solo al siguiente combate.
-5. El administrador puede editar el nombre de un usuario o eliminarlo (sale de puestos y paneles y pierde el acceso).
-6. Al terminar, queda el **acta** con el puntaje de cada juez y se descargan los resultados en Excel (hojas "Resultados" y "Detalle por juez"). La página `#/resultados/ID` muestra un resumen en vivo por categoría y división para la mesa de premiación (imprimible / PDF, no requiere usuario).
+5. **Sin conexión o con papeletas:** en "Puntajes en vivo", la mesa puede usar "✍️ Ingresar puntajes a mano" (puntos de cada juez sin faltas); el acta lo marca "(a mano)".
+6. El administrador puede editar el nombre de un usuario o eliminarlo (sale de puestos y paneles y pierde el acceso).
+7. Al terminar, queda el **acta** con el puntaje de cada juez y se descargan los resultados en Excel (hojas "Resultados" y "Detalle por juez"). La página `#/resultados/ID` muestra un resumen en vivo por categoría y división para la mesa de premiación (imprimible / PDF, no requiere usuario).
 
 | Pantalla | Enlace | Quién la usa |
 |---|---|---|

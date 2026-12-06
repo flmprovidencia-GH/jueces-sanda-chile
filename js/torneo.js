@@ -254,7 +254,7 @@ export function torneoView(tid) {
     for (const b of list) for (const n of Object.keys(b.rounds).map(Number).sort((x, y) => x - y)) {
       const rd = b.rounds[n];
       for (const v of D.toArr(rd.votes)) r2.push([b.plataforma, b.orden, `${b.rojo?.name} vs ${b.azul?.name}`, n > 3 ? 'Extra' : n,
-        SIDE_LABEL[rd.winner], rd.reason || '', `J${v.judge}`, name(v.u), v.rojo, v.azul, SIDE_LABEL[v.vote]]);
+        SIDE_LABEL[rd.winner], rd.reason || '', `J${v.judge}`, name(v.u) + (v.manual ? ' (a mano)' : ''), v.rojo, v.azul, SIDE_LABEL[v.vote]]);
     }
     const sheet = (h, rows) => { const ws = X.utils.aoa_to_sheet([h, ...rows]); ws['!cols'] = h.map((x, i) => ({ wch: Math.min(32, Math.max(8, x.length + 2, ...rows.map((r) => String(r[i] ?? '').length + 1))) })); ws['!autofilter'] = { ref: ws['!ref'] }; return ws; };
     const wb = X.utils.book_new();

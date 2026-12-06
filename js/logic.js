@@ -56,6 +56,16 @@ export function penaltyPoints(events, side, round) {
     .reduce((s, e) => s + (EVENT_TYPES[e.type]?.pts || 0), 0);
 }
 
+// Puntaje ingresado a mano por la mesa (juez que contó en papel): bout.manual.r{round}.j{n} = {rojo, azul}
+export const manualFor = (bout, j, round) => bout?.manual?.[`r${round}`]?.[`j${j}`] || null;
+// Tarjeta efectiva del juez j: si la mesa ingresó su puntaje a mano para ese round, reemplaza los toques.
+export function effectiveDoc(bout, judgeDocs, j, round) {
+  const m = manualFor(bout, j, round);
+  const doc = judgeDocs?.[j];
+  if (!m) return doc;
+  return { ...(doc || {}), taps: { ...(doc?.taps || {}), [round]: { rojo: Number(m.rojo) || 0, azul: Number(m.azul) || 0 } } };
+}
+
 export function judgeTaps(judgeDoc, round) {
   const t = judgeDoc?.taps?.[round] || {};
   return { rojo: Math.max(0, t.rojo || 0), azul: Math.max(0, t.azul || 0) };
@@ -101,7 +111,7 @@ export function roundResult(bout, judgeDocs, round) {
   const ev = bout.events;
   const n = bout.judges;
   const votes = [];
-  for (let j = 1; j <= n; j++) votes.push({ judge: j, ...judgeVote(bout, judgeDocs?.[j], round) });
+  for (let j = 1; j <= n; j++) votes.push({ judge: j, manual: !!manualFor(bout, j, round), ...judgeVote(bout, effectiveDoc(bout, judgeDocs, j, round), round) });
   for (const s of SIDES) {
     if (counts(ev, s, round) >= 2) return { winner: other(s), reason: `2 conteos forzados a ${s}`, votes };
     if (offPlatform(ev, s, round) >= 2) return { winner: other(s), reason: `2 salidas de plataforma de ${s}`, votes };
@@ -119,7 +129,7 @@ export function roundResult(bout, judgeDocs, round) {
 export function twelvePoint(bout, judgeDocs, round) {
   let side = null;
   for (let j = 1; j <= bout.judges; j++) {
-    const t = judgeTotals(bout, judgeDocs?.[j], round);
+    const t = judgeTotals(bout, effectiveDoc(bout, judgeDocs, j, round), round);
     const d = t.rojo - t.azul;
     const s = d >= 12 ? 'rojo' : d <= -12 ? 'azul' : null;
     if (!s || (side && side !== s)) return null;
