@@ -7,16 +7,16 @@ export const other = (s) => (s === 'rojo' ? 'azul' : 'rojo');
 // Categorías por defecto (editables desde la app).
 export const CATEGORIES = {
   infantil: {
-    name: 'Infantil', roundSec: 90, restSec: 60, always3: false, koAllowed: false, excessContact: false,
-    notes: 'Prohibido golpear la cabeza con patadas y puños continuos a la cara (Art. 18.4).',
+    name: 'Infantil', roundSec: 60, restSec: 60, always3: false, koAllowed: false, excessContact: true,
+    notes: '12 a 14 años. Exceso de contacto y KO penalizados. Prohibidos los puños a la cara y las patadas al muslo.',
   },
   juvenil: {
-    name: 'Juvenil', roundSec: 90, restSec: 60, always3: false, koAllowed: false, excessContact: false,
-    notes: 'Prohibido golpear la cabeza con patadas y puños continuos a la cara (Art. 18.4).',
+    name: 'Juvenil', roundSec: 90, restSec: 60, always3: false, koAllowed: false, excessContact: true,
+    notes: '15 a 17 años (Sanda Junior). Exceso de contacto y KO penalizados. Se permite low kick y puños a la cara; más de 3 golpes consecutivos al rostro se penaliza.',
   },
   light: {
-    name: 'Adulto light', roundSec: 120, restSec: 60, always3: false, koAllowed: false, excessContact: true,
-    notes: 'Más protecciones. KO prohibido salvo acuerdo previo. El exceso de contacto se penaliza.',
+    name: 'Adulto light', roundSec: 90, restSec: 60, always3: false, koAllowed: false, excessContact: true,
+    notes: 'Sin exceso de contacto: KO penalizado. Si un competidor no puede continuar por acumulación de golpes o cansancio, el juez de plataforma (con la mesa) declara KO técnico.',
   },
   oficial: {
     name: 'Adulto oficial', roundSec: 120, restSec: 60, always3: false, koAllowed: true, excessContact: false,
