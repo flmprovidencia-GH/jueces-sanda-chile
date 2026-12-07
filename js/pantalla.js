@@ -31,8 +31,24 @@ export function screenView(tid, p) {
       <div class="top"><span>Plataforma ${p} · #${b.orden ?? ''} · ${esc(b.cat.name)}${b.label ? ` · ${esc(b.label)}` : ''}</span><span>Round ${b.round}</span></div>
       <div class="mid">${side('rojo')}<div class="clock"><div class="timer" id="sclock">${fmt(remaining(b.timer))}</div>
         <div class="muted" style="font-size:2.5vh">${b.phase === 'descanso' ? 'Descanso' : ''}</div></div>${side('azul')}</div>
+      ${votesTable(b)}
       <div class="result">${res}</div></div>`;
   }
+}
+
+// Voto de cada juez en cada round ya anunciado (no se muestra mientras se pelea el round).
+function votesTable(b) {
+  const ns = Object.keys(b.rounds).map(Number).sort((x, y) => x - y);
+  if (!ns.length) return '<div></div>';
+  const chip = (w) => `<span class="vchip ${w || 'nada'}">${w ? SIDE_LABEL[w] : '—'}</span>`;
+  const nj = Math.max(b.judges || 3, ...ns.map((n) => D.toArr(b.rounds[n].votes).length));
+  return `<div class="votes"><table>
+    <tr><th></th>${Array.from({ length: nj }, (_, i) => `<th>Juez ${i + 1}</th>`).join('')}<th>Ganador del round</th></tr>
+    ${ns.map((n) => { const rd = b.rounds[n], v = D.toArr(rd.votes);
+      return `<tr><td class="rn">${n > 3 ? 'Extra' : 'Round ' + n}</td>
+        ${Array.from({ length: nj }, (_, i) => `<td>${chip(v.find((x) => x.judge === i + 1)?.vote)}</td>`).join('')}
+        <td>${chip(rd.winner)}${/salidas|conteos|Corregido/i.test(rd.reason || '') ? `<div class="vwhy">${esc(rd.reason)}</div>` : ''}</td></tr>`; }).join('')}
+  </table></div>`;
 }
 
 export function actaView(code) {

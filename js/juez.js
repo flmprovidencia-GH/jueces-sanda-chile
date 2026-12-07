@@ -8,6 +8,7 @@ export function judgeView() {
   let asg = null, code = null, bout = null, mine = null, plat = null;
   let offPlat = null, offBout = null, offMine = null;
   let undo = [];
+  let prevPen = null, penKey = ''; // para resaltar cuando la mesa agrega una falta
 
   const canScore = () => bout && asg && bout.puestos?.[asg.puesto] === me.key && asg.puesto <= bout.judges
     && ['combate', 'revision'].includes(bout.phase) && !bout.rounds?.[bout.round];
@@ -62,15 +63,22 @@ export function judgeView() {
     if (asg.puesto > bout.judges) return wait(`Plataforma ${asg.plataforma} · Juez ${asg.puesto}`, `Este combate usa ${bout.judges} jueces: no puntúas en este.`);
     if (bout.puestos?.[asg.puesto] !== me.key) return wait(`Plataforma ${asg.plataforma} · Juez ${asg.puesto}`, 'La mesa aún no confirma tu puesto en este combate.');
     const r = bout.round, taps = judgeTaps(mine, r), tot = judgeTotals(bout, mine, r), ok = canScore();
+    // Resalta el lado que recibió puntos por una falta registrada en la mesa.
+    const key = `${code}|${r}`, pen = { rojo: tot.rojo - taps.rojo, azul: tot.azul - taps.azul };
+    const flash = { rojo: false, azul: false };
+    if (prevPen && penKey === key) for (const s of SIDES) flash[s] = pen[s] > prevPen[s];
+    prevPen = pen; penKey = key;
+    if (flash.rojo || flash.azul) navigator.vibrate?.([60, 60, 60]);
     const msg = bout.phase === 'final' || bout.phase === 'cierre' ? 'Combate finalizado. Espera el siguiente.' : bout.phase === 'descanso' || bout.rounds?.[r] ? `Round ${r} cerrado. Espera el siguiente.` : `Esperando inicio del round ${r}`;
     $app.innerHTML = `
     <div class="judge">
       <header><b>P${asg.plataforma} · Juez ${asg.puesto}</b><span>Round ${r} · <span id="jclock">${fmt(remaining(bout.timer))}</span></span><span class="muted">#${bout.orden ?? ''}</span></header>
       <div class="pads">
-        ${SIDES.map((s) => `<button class="pad-btn ${s}" data-side="${s}" ${ok ? '' : 'disabled'}>
+        ${SIDES.map((s) => { const pen = tot[s] - taps[s]; return `<button class="pad-btn ${s} ${flash[s] ? 'flash' : ''}" data-side="${s}" ${ok ? '' : 'disabled'}>
           <span class="name">${esc(bout[s]?.name || SIDE_LABEL[s])}</span>
-          <span class="n">${taps[s]}</span><span class="sub">puntos marcados</span>
-          <span class="sub">Total c/penalizaciones: <b>${tot[s]}</b></span></button>`).join('')}
+          <span class="lbl">TOTAL</span>
+          <span class="n">${tot[s]}</span>
+          <span class="desglose">tus puntos <b>${taps[s]}</b>${pen ? ` <span class="pen">+ faltas ${pen}</span>` : ''}</span></button>`; }).join('')}
       </div>
       ${ok ? '' : `<div class="locked">${esc(msg)}</div>`}
       <footer><button data-undo ${ok && undo.length ? '' : 'disabled'}>↶ Deshacer último</button><button data-logout class="small" style="flex:0 0 auto">Salir</button></footer>

@@ -62,7 +62,12 @@ td.big { font-size: 1.4rem; font-weight: 700; }
   color: #fff; font-size: 1.1rem; touch-action: manipulation; padding: 8px; }
 .judge .pad-btn.rojo { background: var(--rojo); } .judge .pad-btn.azul { background: var(--azul); }
 .judge .pad-btn:active { filter: brightness(1.25); }
-.judge .pad-btn .n { font-size: 5.5rem; font-weight: 800; line-height: 1; margin: 8px 0; }
+.judge .pad-btn .n { font-size: 6.5rem; font-weight: 900; line-height: 1; margin: 2px 0 10px; }
+.judge .pad-btn .lbl { font-size: 1rem; font-weight: 800; letter-spacing: 2px; opacity: .85; margin-top: 10px; }
+.judge .pad-btn .desglose { font-size: 1.15rem; font-weight: 600; background: rgba(0,0,0,.22); border-radius: 10px; padding: 6px 10px; }
+.judge .pad-btn .desglose .pen { color: #ffe066; font-weight: 800; white-space: nowrap; }
+.judge .pad-btn.flash { animation: penflash 1.6s ease-out; }
+@keyframes penflash { 0%, 40% { box-shadow: inset 0 0 0 10px #ffe066; filter: brightness(1.35); } 100% { box-shadow: inset 0 0 0 0 #ffe066; filter: none; } }
 .judge .pad-btn .name { font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .judge .pad-btn .sub { font-size: .85rem; opacity: .9; font-weight: 500; }
 .judge .pad-btn:disabled { opacity: .35; }
@@ -72,7 +77,16 @@ td.big { font-size: 1.4rem; font-weight: 700; }
   background: rgba(10,12,15,.78); font-size: 1.3rem; text-align: center; padding: 20px; pointer-events: none; }
 
 /* ---------- Pantalla pública ---------- */
-.screen { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; padding: 2vh 3vw; gap: 2vh; }
+.screen { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto auto; padding: 2vh 3vw; gap: 2vh; }
+.screen .votes { display: flex; justify-content: center; }
+.screen .votes table { width: auto; min-width: 60%; font-size: 2.6vh; }
+.screen .votes th { font-size: 2.2vh; color: var(--muted); padding: .6vh 1.6vw; }
+.screen .votes td { padding: .7vh 1.6vw; border-bottom: 1px solid var(--line); }
+.screen .votes td.rn { font-weight: 800; text-align: left; color: var(--muted); }
+.vchip { display: inline-block; min-width: 7.5vw; padding: .5vh 1vw; border-radius: 999px; font-weight: 800; color: #fff; }
+.vchip.rojo { background: var(--rojo); } .vchip.azul { background: var(--azul); }
+.vchip.empate { background: #5b6573; } .vchip.nada { background: transparent; color: var(--muted); }
+.screen .vwhy { font-size: 1.6vh; color: var(--muted); margin-top: .4vh; }
 .screen .top { display: flex; justify-content: space-between; align-items: center; font-size: 2.2vh; color: var(--muted); }
 .screen .mid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 3vw; }
 .screen .fighter { border-radius: 2vh; padding: 3vh 2vw; text-align: center; }
