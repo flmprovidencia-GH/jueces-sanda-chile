@@ -35,7 +35,7 @@ const OUT = '/tmp/claude-0/video/shots', BASE = 'http://127.0.0.1:8766/?emu=1';
   await tap('rojo'); await shot('06_rojo1');
   await tap('rojo'); await tap('rojo'); await shot('07_rojo3');
   await tap('azul'); await shot('08_azul1');
-  await A.click('[data-a=ev][data-side=azul][data-type=amon]'); await J.waitForTimeout(500); await shot('09_penal');
+  await A.click('[data-a=ev][data-side=azul][data-type=amon]'); await J.waitForTimeout(280); await shot('09_penal');
   await tap('azul'); await shot('10_antes_deshacer');
   await J.click('[data-undo]'); await J.waitForTimeout(300); await shot('11_deshacer');
   await A.click('[data-a=endRound]'); await A.click('[data-a=announce]'); await J.waitForTimeout(600); await shot('12_cerrado');

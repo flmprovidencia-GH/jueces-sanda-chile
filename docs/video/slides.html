@@ -13,7 +13,7 @@ body{width:1280px;height:720px;overflow:hidden;font-family:system-ui,-apple-syst
 .txt h1{font-size:50px;line-height:1.1;margin-bottom:22px;font-weight:800}
 .txt p{font-size:29px;line-height:1.4;color:#c9d3de;margin-bottom:14px}
 .txt b{color:#fff} .r{color:#ff6b7d} .a{color:#6fb0ff} .g{color:#4fd18b}
-.big{font-size:34px!important;color:#fff!important;background:#232a33;border-left:6px solid #2fb36c;padding:14px 20px;border-radius:10px}
+.big{display:inline-block;font-size:34px!important;color:#fff!important;background:#232a33;border-left:6px solid #2fb36c;padding:14px 20px;border-radius:10px}
 .bar{position:absolute;left:0;right:0;bottom:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 40px;
  background:#0b0e12;color:#93a1b1;font-size:19px;border-top:1px solid #232a33}
 .title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:48px}
@@ -34,9 +34,9 @@ const S = [
  {img:'04_bloqueado',step:'Paso 3',h:'Llega el combate',p:['Ves a <span class="r">Rojo</span> y <span class="a">Azul</span>.','Los botones se activan cuando la mesa <b>inicia el round</b>.']},
  {img:'05_activo',step:'Paso 4',h:'¡A puntuar!',p:['Toda la pantalla son <b>dos botones</b>:','<span class="r">ROJO</span> a la izquierda · <span class="a">AZUL</span> a la derecha.']},
  {img:'06_rojo1',ring:[25,50],step:'Paso 4',h:'1 toque = 1 punto',p:['Puño al torso o la cabeza, patada al muslo… <b>toca una vez</b>.']},
- {img:'07_rojo3',ring:[25,50],step:'Paso 4',h:'2 puntos = 2 toques',p:['Patada al torso o cabeza, derribo… <b>toca dos veces seguidas</b>.','El número grande muestra tus puntos.']},
+ {img:'07_rojo3',ring:[25,50],step:'Paso 4',h:'2 puntos = 2 toques',p:['Patada al torso o cabeza, derribo… <b>toca dos veces seguidas</b>.','Abajo ves <b>tus puntos</b>.']},
  {img:'08_azul1',ring:[75,50],step:'Paso 4',h:'Lo mismo para Azul',p:['Toca el lado del competidor que <b>anotó</b>.']},
- {img:'09_penal',step:'Importante',h:'Las faltas no las marcas tú',p:['Amonestaciones, advertencias y salidas las registra la <b>mesa central</b>.','Se suman solas en <b>"Total c/penalizaciones"</b>.']},
+ {img:'09_penal',step:'Importante',h:'Las faltas no las marcas tú',p:['La <b>mesa central</b> las registra y se suman solas: el lado que recibe los puntos <b>parpadea en amarillo</b> y el celular vibra.','<span class="big">El número grande es el TOTAL con faltas: ese decide tu voto.</span>']},
  {img:'10_antes_deshacer',ring:[75,50],step:'¿Error?',h:'¿Tocaste de más?',p:['Le diste un punto que no era…']},
  {img:'11_deshacer',ring:[40,94.5],small:true,step:'¿Error?',h:'↶ Deshacer último',p:['Abajo, toca <b>Deshacer último</b> y se borra tu último toque.']},
  {img:'12_cerrado',step:'Paso 5',h:'Fin del round',p:['Los botones se bloquean.','La mesa compara a los jueces y <b>anuncia el resultado</b>.']},

@@ -1,6 +1,6 @@
 # Video "Guía rápida · Jueces de línea" (~1 minuto)
 
-Resultado: `docs/guia-jueces-de-linea.mp4` (1920×1080, 59 s, sin audio; textos en pantalla).
+Resultado: `docs/guia-jueces-de-linea.mp4` (1920×1080, 61 s, sin audio; textos en pantalla). Actualizado tras el 8° Torneo: número grande = TOTAL con faltas.
 
 Para regenerarlo si cambia la app:
 1. `capture.cjs` — con la app servida en `http://127.0.0.1:8766` y los emuladores de Firebase
